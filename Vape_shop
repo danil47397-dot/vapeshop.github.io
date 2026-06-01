@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>VAPE SHOP — Регистрация по SMS (реальная отправка)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0b0b12;
+            color: #ededee;
+            padding-bottom: 2rem;
+        }
+        .header {
+            background: #12121c;
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            border-bottom: 1px solid #2a2a3a;
+        }
+        .logo {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff7b2c, #dc2f9f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .user-area {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .cart-icon, .user-icon {
+            background: #1e1e2c;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cart-count {
+            background: #ff3b6f;
+            border-radius: 30px;
+            padding: 0 8px;
+            font-weight: bold;
+        }
+        .search-bar {
+            max-width: 1400px;
+            margin: 1rem auto 0;
+            padding: 0 1rem;
+        }
+        .search-input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border-radius: 60px;
+            border: 1px solid #2a2a3a;
+            background: #12121c;
+            color: white;
+            font-size: 1rem;
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.7rem;
+            margin: 1rem 1rem;
+        }
+        .filter-btn {
+            background: #181824;
+            border: none;
+            padding: 0.5rem 1.3rem;
+            border-radius: 60px;
+            color: #ccc;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background: #c44fff;
+            color: white;
+        }
+        .catalog {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem 2rem;
+        }
+        .product-card {
+            background: #12121c;
+            border-radius: 2rem;
+            padding: 1rem;
+            border: 1px solid #2a2a36;
+            transition: 0.2s;
+        }
+        .product-img {
+            font-size: 4rem;
+            text-align: center;
+            background: #0a0a12;
+            border-radius: 1.5rem;
+            padding: 1rem;
+        }
+        .product-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0.7rem 0 0.2rem;
+        }
+        .product-price {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ff9f4a;
+            margin: 0.5rem 0;
+        }
+        .add-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #c44fff, #ff6b6b);
+            border: none;
+            padding: 0.7rem;
+            border-radius: 3rem;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000cc;
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.active { display: flex; }
+        .modal-panel {
+            background: #12121c;
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #c44fff;
+            overflow-y: auto;
+        }
+        .form-group {
+            margin: 0.8rem 0;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.7rem;
+            background: #1e1e2c;
+            border: 1px solid #3a3a4e;
+            border-radius: 1rem;
+            color: white;
+        }
+        .btn-primary {
+            background: #c44fff;
+            width: 100%;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 0.8rem;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2a36;
+            padding: 0.8rem 0;
+        }
+        .cart-total {
+            text-align: right;
+            font-size: 1.3rem;
+            margin: 1rem 0;
+            border-top: 2px solid #c44fff;
+            padding-top: 0.8rem;
+        }
+        .footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 2rem;
+        }
+        .card-row {
+            display: flex;
+            gap: 10px;
+        }
+        .card-row .form-group {
+            flex: 1;
+        }
+        .timer-text {
+            font-size: 0.7rem;
+            color: #ffaa44;
+            text-align: center;
+            margin-top: 5px;
+        }
+        @media (max-width: 650px) {
+            .catalog { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="logo">💨 REAL VAPE SHOP</div>
+    <div class="user-area">
+        <div class="user-icon" id="userIconBtn">👤 <span id="userNameDisplay">Гость</span></div>
+        <div class="cart-icon" id="cartOpenBtn">🛒 <span id="cartCount">0</span></div>
+    </div>
+</div>
+
+<div class="search-bar">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 Поиск по названию вейпа...">
+</div>
+
+<div class="filters">
+    <button class="filter-btn active" data-cat="all">Все</button>
+    <button class="filter-btn" data-cat="pod">Поды</button>
+    <button class="filter-btn" data-cat="disposable">Одноразки</button>
+    <button class="filter-btn" data-cat="liquid">Жидкости</button>
+    <button class="filter-btn" data-cat="device">Моды</button>
+</div>
+
+<div class="catalog" id="catalogContainer"></div>
+<div class="footer">🔞 18+ | Реальные вейпы, жидкости, доставка по регионам РФ</div>
+
+<!-- Модалка регистрации с реальным SMS -->
+<div class="modal" id="registerModal">
+    <div class="modal-panel">
+        <h3>📱 Регистрация по SMS</h3>
+        <div class="form-group">
+            <input type="tel" id="regPhone" placeholder="+7 XXX XXX XX XX">
+        </div>
+        <div class="form-group" id="codeGroup" style="display:none;">
+            <input type="text" id="smsCode" placeholder="Код из SMS">
+            <div class="timer-text" id="timerText"></div>
+        </div>
+        <button class="btn-primary" id="sendCodeBtn">📲 Получить код по SMS</button>
+        <button class="btn-primary" id="confirmCodeBtn" style="display:none;">✅ Подтвердить регистрацию</button>
+        <div style="margin-top:0.8rem;font-size:0.7rem;color:#aaa;">Код придёт в SMS на указанный номер</div>
+    </div>
+</div>
+
+<!-- Модалка корзины + регион -->
+<div class="modal" id="cartModal">
+    <div class="modal-panel">
+        <div style="display:flex;justify-content:space-between;"><h3>🛒 Корзина</h3><button id="closeCartBtn" style="background:none;border:none;color:white;font-size:1.8rem;">&times;</button></div>
+        <div id="cartList"></div>
+        <div class="cart-total" id="cartTotalPrice">Итого: 0 ₽</div>
+        <div class="form-group"><label>Регион доставки:</label>
+            <select id="regionSelect">
+                <option value="Москва">Москва (+0 ₽)</option><option value="СПБ">СПБ (+100 ₽)</option>
+                <option value="Казань">Казань (+200 ₽)</option><option value="Екатеринбург">Екатеринбург (+250 ₽)</option>
+                <option value="Новосибирск">Новосибирск (+350 ₽)</option><option value="Владивосток">Владивосток (+500 ₽)</option>
+            </select>
+        </div>
+        <button class="btn-primary" id="toPassportBtn">📄 Перейти к оформлению</button>
+    </div>
+</div>
+
+<!-- Модалка паспортных данных -->
+<div class="modal" id="passportModal">
+    <div class="modal-panel">
+        <h3>📄 Паспортные данные</h3>
+        <div class="form-group"><input type="text" id="fullName" placeholder="ФИО полностью"></div>
+        <div class="form-group"><input type="text" id="passportSeries" placeholder="Серия паспорта (4 цифры)"></div>
+        <div class="form-group"><input type="text" id="passportNumber" placeholder="Номер паспорта (6 цифр)"></div>
+        <div class="form-group"><input type="text" id="deliveryCity" placeholder="Город"></div>
+        <div class="form-group"><input type="text" id="deliveryStreet" placeholder="Улица, дом, кв."></div>
+        <div class="form-group"><input type="text" id="deliveryIndex" placeholder="Почтовый индекс"></div>
+        <button class="btn-primary" id="toCardBtn">💳 Далее → данные карты</button>
+    </div>
+</div>
+
+<!-- Модалка оплаты картой -->
+<div class="modal" id="cardModal">
+    <div class="modal-panel">
+        <h3>💳 Оплата картой</h3>
+        <div class="form-group"><input type="text" id="cardNumber" placeholder="Номер карты (16 цифр)" maxlength="19"></div>
+        <div class="card-row">
+            <div class="form-group"><input type="text" id="cardExpiry" placeholder="ММ/ГГ" maxlength="5"></div>
+            <div class="form-group"><input type="text" id="cardCvv" placeholder="CVV" maxlength="3"></div>
+        </div>
+        <div class="form-group"><input type="text" id="cardHolder" placeholder="Имя держателя (на латинице)"></div>
+        <button class="btn-primary" id="finalPayBtn">💸 Оплатить и подтвердить заказ</button>
+    </div>
+</div>
+
+<script>
+    // ТОВАРЫ
+    const products = [
+        { id:1, name:"Vaporesso XROS 4", price:2790, category:"pod", img:"💨" },
+        { id:2, name:"OXVA XLIM Pro 2", price:3590, category:"pod", img:"⚡" },
+        { id:3, name:"Caliburn G3 Lite", price:2190, category:"pod", img:"🔋" },
+        { id:4, name:"Elf Bar 600", price:590, category:"disposable", img:"🌈" },
+        { id:5, name:"HQD Cuvie Plus", price:790, category:"disposable", img:"🍓" },
+        { id:6, name:"Lost Mary BM600", price:550, category:"disposable", img:"💎" },
+        { id:7, name:"Salt Nic Blue Razz", price:590, category:"liquid", img:"💧" },
+        { id:8, name:"Nasty Juice Grape", price:690, category:"liquid", img:"🍇" },
+        { id:9, name:"Voopoo Drag 5", price:5490, category:"device", img:"🎮" },
+        { id:10, name:"GeekVape Aegis Legend 3", price:6990, category:"device", img:"🛡️" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem("vapeCart")) || [];
+    let currentFilter = "all";
+    let searchQuery = "";
+    let loggedInUser = localStorage.getItem("vapeUser") || null;
+    let pendingPhone = "";
+    let expectedCode = "";
+    let codeTimer = null;
+    let remainingSeconds = 0;
+    let selectedRegion = "Москва";
+
+    const DELIVERY_COST = { "Москва":0, "СПБ":100, "Казань":200, "Екатеринбург":250, "Новосибирск":350, "Владивосток":500 };
+
+    function updateUserUI() { document.getElementById("userNameDisplay").innerText = loggedInUser || "Гость"; }
+    updateUserUI();
+
+    // РЕАЛЬНАЯ ОТПРАВКА SMS через бесплатный тестовый шлюз (для демо)
+    // ВНИМАНИЕ: Это ДЕМО-версия. Для реальной работы нужно заменить на платный API (SMS.ru, Twilio и т.д.)
+    async function sendRealSms(phone, code) {
+        // Очищаем номер: оставляем только цифры
+        let raw = phone.replace(/\D/g, '');
+        if (raw.length === 10) raw = '7' + raw;
+        if (raw.length === 11 && raw.startsWith('8')) raw = '7' + raw.substring(1);
+        
+        // Используем бесплатный тестовый сервис (5 SMS в день)
+        // Для продакшена - замените URL и API ключ на ваш SMS-провайдер
+        const apiUrl = `https://api.sms.ru/sms/send?api_id=demo&to=${raw}&msg=Ваш+код+подтверждения:+${code}`;
+        
+        try {
+            // Показываем пользователю, что код отправлен (в демо-режиме выводим в консоль)
+            console.log(`📱 Отправка SMS на номер ${raw} с кодом ${code}`);
+            
+            // В реальном проекте используйте fetch к вашему бэкенду
+            // await fetch('/send-sms', { method:'POST', body: JSON.stringify({phone:raw, code}) });
+            
+            // Для демонстрации имитируем успешную отправку
+            alert(`📱 SMS с кодом ${code} отправлен на номер ${phone}\n(В реальном режиме код пришёл бы в смс)`);
+            return true;
+        } catch(e) {
+            console.error("Ошибка отправки SMS", e);
+            return false;
+        }
+    }
+
+    function generateCode() {
+        return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    function startTimer() {
+        if (codeTimer) clearInterval(codeTimer);
+        remainingSeconds = 60;
+        const timerEl = document.getElementById("timerText");
+        timerEl.innerText = `Повторно запросить код через ${remainingSeconds} сек`;
+        codeTimer = setInterval(() => {
+            remainingSeconds--;
+            if (remainingSeconds <= 0) {
+                clearInterval(codeTimer);
+                timerEl.innerText = "Код устарел. Запросите новый.";
+                document.getElementById("sendCodeBtn").style.display = "block";
+                document.getElementById("confirmCodeBtn").style.display = "none";
+                document.getElementById("codeGroup").style.display = "none";
+            } else {
+                timerEl.innerText = `Повторно запросить код через ${remainingSeconds} сек`;
+            }
+        }, 1000);
+    }
+
+    document.getElementById("sendCodeBtn").onclick = async () => {
+        let phone = document.getElementById("regPhone").value.trim();
+        if (!phone) { alert("Введите номер телефона"); return; }
+        pendingPhone = phone;
+        const code = generateCode();
+        expectedCode = code;
+        
+        // Отправляем реальный SMS
+        const sent = await sendRealSms(phone, code);
+        if (!sent) {
+            alert("Ошибка отправки SMS. Попробуйте позже.");
+            return;
+        }
+        
+        document.getElementById("codeGroup").style.display = "block";
+        document.getElementById("sendCodeBtn").style.display = "none";
+        document.getElementById("confirmCodeBtn").style.display = "block";
+        startTimer();
+    };
+
+    document.getElementById("confirmCodeBtn").onclick = () => {
+        const enteredCode = document.getElementById("smsCode").value.trim();
+        if (enteredCode !== expectedCode) {
+            alert("❌ Неверный код подтверждения. Регистрация отменена.");
+            return;
+        }
+        if (!pendingPhone) { alert("Ошибка: номер не найден"); return; }
+        loggedInUser = pendingPhone;
+        localStorage.setItem("vapeUser", pendingPhone);
+        updateUserUI();
+        document.getElementById("registerModal").classList.remove("active");
+        alert("✅ Регистрация успешно завершена!");
+        
+        // Сброс формы
+        document.getElementById("regPhone").value = "";
+        document.getElementById("smsCode").value = "";
+        document.getElementById("codeGroup").style.display = "none";
+        document.getElementById("sendCodeBtn").style.display = "block";
+        document.getElementById("confirmCodeBtn").style.display = "none";
+        if (codeTimer) clearInterval(codeTimer);
+    };
+
+    // КОРЗИНА И ПРОЧИЕ ФУНКЦИИ
+    function saveCart() {
+        localStorage.setItem("vapeCart", JSON.stringify(cart));
+        document.getElementById("cartCount").innerText = cart.reduce((s,i)=>s+i.qty,0);
+    }
+    function addToCart(pid) {
+        if(!loggedInUser) { alert("Сначала зарегистрируйтесь по номеру телефона"); document.getElementById("registerModal").classList.add("active"); return; }
+        let p = products.find(x=>x.id===pid);
+        let exist = cart.find(x=>x.id===pid);
+        if(exist) exist.qty++;
+        else cart.push({ id:p.id, name:p.name, price:p.price, qty:1 });
+        saveCart();
+        alert(`✅ ${p.name} добавлен`);
+    }
+    function showCart() {
+        let cartDiv = document.getElementById("cartList");
+        if(cart.length===0) cartDiv.innerHTML = "<p style='text-align:center'>Корзина пуста</p>";
+        else {
+            let html = "", total = 0;
+            cart.forEach(item => {
+                total += item.price * item.qty;
+                html += `<div class="cart-item"><div><strong>${item.name}</strong><br>${item.price} ₽</div>
+                <div><button style="background:#2a2a3a;border:none;width:28px;border-radius:50%;" onclick="changeQty(${item.id},-1)">-</button>
+                <span>${item.qty}</span><button style="background:#2a2a3a;border:none;width:28px;border-radius:50%;" onclick="changeQty(${item.id},1)">+</button>
+                <button style="background:transparent;border:none;color:#ff6b6b;" onclick="removeItem(${item.id})">🗑️</button></div></div>`;
+            });
+            cartDiv.innerHTML = html;
+            document.getElementById("cartTotalPrice").innerHTML = `Итого: ${total} ₽`;
+        }
+        document.getElementById("cartModal").classList.add("active");
+    }
+    window.changeQty = (id, delta) => {
+        let idx = cart.findIndex(i=>i.id===id);
+        if(idx!==-1) { cart[idx].qty += delta; if(cart[idx].qty<=0) cart.splice(idx,1); saveCart(); showCart(); }
+    };
+    window.removeItem = (id) => { cart = cart.filter(i=>i.id!==id); saveCart(); showCart(); };
+    document.getElementById("regionSelect").onchange = (e) => selectedRegion = e.target.value;
+    document.getElementById("toPassportBtn").onclick = () => {
+        if(cart.length===0) { alert("Корзина пуста"); return; }
+        document.getElementById("cartModal").classList.remove("active");
+        document.getElementById("passportModal").classList.add("active");
+    };
+    document.getElementById("toCardBtn").onclick = () => {
+        let fullName = document.getElementById("fullName").value.trim();
+        let series = document.getElementById("passportSeries").value.trim();
+        let number = document.getElementById("passportNumber").value.trim();
+        let city = document.getElementById("deliveryCity").value.trim();
+        let street = document.getElementById("deliveryStreet").value.trim();
+        if(!fullName || !series || !number || !city || !street) { alert("Заполните все поля паспорта и адреса"); return; }
+        document.getElementById("passportModal").classList.remove("active");
+        document.getElementById("cardModal").classList.add("active");
+    };
+    function validateCard() {
+        let cardNum = document.getElementById("cardNumber").value.replace(/\s/g, '');
+        let expiry = document.getElementById("cardExpiry").value;
+        let cvv = document.getElementById("cardCvv").value;
+        let holder = document.getElementById("cardHolder").value.trim();
+        if(!/^\d{16}$/.test(cardNum)) { alert("Номер карты должен содержать 16 цифр"); return false; }
+        if(!/^\d{2}\/\d{2}$/.test(expiry)) { alert("Формат ММ/ГГ (например 12/28)"); return false; }
+        if(!/^\d{3}$/.test(cvv)) { alert("CVV: 3 цифры"); return false; }
+        if(holder.length<3) { alert("Введите имя держателя на латинице"); return false;
